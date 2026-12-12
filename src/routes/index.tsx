@@ -1,14 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Oi" }] }),
+  head: () => ({
+    meta: [
+      { title: "InfectadoZ | Mercado do sobrevivente" },
+      { name: "description", content: "Vantagens VIP, bases e veículos para o servidor InfectadoZ DayZ." },
+    ],
+  }),
   component: Index,
 });
 
 function Index() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black">
-      <h1 className="text-6xl font-bold text-white">oi</h1>
-    </div>
+    <iframe
+      src="/store.html"
+      title="Mercado InfectadoZ DayZ"
+      style={{ position: "fixed", inset: 0, width: "100%", height: "100dvh", border: 0 }}
+    />
   );
 }
