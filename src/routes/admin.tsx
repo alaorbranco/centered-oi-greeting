@@ -28,7 +28,8 @@ function AdminPage() {
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState("");
 
-  useEffect(() => { setPreview(new URLSearchParams(window.location.search).get("preview") === "1"); }, []);\n  useEffect(() => {
+  useEffect(() => { setPreview(new URLSearchParams(window.location.search).get("preview") === "1"); }, []);
+  useEffect(() => {
     let alive = true;
     try {
       supabase.auth.getSession().then(({data}) => { if(alive){setSession(data.session);setAuthReady(true);} }).catch(()=>{if(alive){setNotice("Não foi possível conectar ao Supabase Auth.");setAuthReady(true);}});
@@ -59,7 +60,8 @@ function AdminPage() {
 
   useEffect(()=>{void loadOrders();},[loadOrders]);
 
-  const displayedOrders = preview ? demoOrders : orders;\n  const visible=useMemo(()=>{
+  const displayedOrders = preview ? demoOrders : orders;
+  const visible=useMemo(()=>{
     const term=query.trim().toLocaleLowerCase("pt-BR");
     return displayedOrders.filter(order=>!term||[order.game_nick,order.buyer_email,order.item_name,order.claim_code].some(value=>String(value??"").toLocaleLowerCase("pt-BR").includes(term)));
   },[displayedOrders,query]);
@@ -83,7 +85,8 @@ function AdminPage() {
     <header className="iz-admin-top"><Link to="/" className="iz-admin-brand">INFECTADO<span>Z</span></Link><div><Link to="/conta">Minha conta</Link><Link to="/">Loja</Link></div></header>
     <section className="iz-admin-main">
       <div className="iz-admin-kicker">CONTROLE DO SERVIDOR</div><h1>Painel <em>admin</em></h1><p className="iz-admin-intro">Confirme o pagamento, confira o nick e o código enviado no Discord, e marque a entrega após entregar o item no jogo.</p>
-      {preview && <div className="iz-preview-banner"><strong>PRÉVIA DO PAINEL</strong><span>Dados fictícios · nenhuma ação altera pedidos reais</span></div>}\n      {!preview && !authReady ? <div className="iz-admin-card">Verificando acesso...</div> : !preview && !session ? <div className="iz-admin-card"><h2>Entre para continuar</h2><p>O painel exige uma conta com função administrativa.</p><Link className="iz-admin-primary" to="/conta">Entrar</Link></div> : !preview && !isAdmin ? <div className="iz-admin-card"><h2>Acesso restrito</h2><p>Esta conta não possui a função de administrador. A função é atribuída pelo Supabase e não pode ser escolhida no cadastro.</p><Link to="/conta">Voltar à conta</Link></div> : <>
+      {preview && <div className="iz-preview-banner"><strong>PRÉVIA DO PAINEL</strong><span>Dados fictícios · nenhuma ação altera pedidos reais</span></div>}
+      {!preview && !authReady ? <div className="iz-admin-card">Verificando acesso...</div> : !preview && !session ? <div className="iz-admin-card"><h2>Entre para continuar</h2><p>O painel exige uma conta com função administrativa.</p><Link className="iz-admin-primary" to="/conta">Entrar</Link></div> : !preview && !isAdmin ? <div className="iz-admin-card"><h2>Acesso restrito</h2><p>Esta conta não possui a função de administrador. A função é atribuída pelo Supabase e não pode ser escolhida no cadastro.</p><Link to="/conta">Voltar à conta</Link></div> : <>
         <div className="iz-admin-stats"><div><small>Pagamentos confirmados</small><strong>{paid}</strong></div><div><small>Entregas pendentes</small><strong className="amber">{pending}</strong></div><div><small>Concluídas</small><strong className="green">{completed}</strong></div></div>
         {notice&&<div className="iz-admin-notice">{notice}</div>}
         <div className="iz-admin-toolbar"><div><h2>Pedidos</h2><span>{visible.length} registros</span></div><div className="iz-admin-search"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar nick, e-mail ou código"/><button onClick={()=>void loadOrders()} disabled={loading}>{loading?"Atualizando...":"Atualizar"}</button></div></div>
