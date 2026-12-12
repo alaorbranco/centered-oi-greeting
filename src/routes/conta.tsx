@@ -96,8 +96,14 @@ function AccountPage() {
     event.preventDefault();
     setLoading(true); setMessage("");
     try {
+      if (!session) throw new Error("Entre novamente para atualizar o perfil.");
       const { error } = await supabase.auth.updateUser({ data: { game_nick: nick.trim() } });
       if (error) throw error;
+      const { error: profileError } = await (supabase as any).from("player_profiles").upsert(
+        { user_id: session.user.id, game_nick: nick.trim(), updated_at: new Date().toISOString() },
+        { onConflict: "user_id" },
+      );
+      if (profileError) throw new Error("O nick foi salvo na conta, mas a tabela de perfis do servidor ainda precisa ser configurada.");
       setMessage("Nick do jogo atualizado.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Não foi possível salvar o nick."); }
     finally { setLoading(false); }
