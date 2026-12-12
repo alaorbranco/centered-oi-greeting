@@ -9,7 +9,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 type Order = {
-  id: string; item_name: string; game_nick: string; buyer_email: string; claim_code: string;
+  id: string; user_id: string; item_name: string; game_nick: string; buyer_email: string; claim_code: string;
   payment_status: string; fulfillment_status: string; created_at: string; delivered_at?: string | null;
 };
 
@@ -36,11 +36,16 @@ function AdminPage() {
     if (!session || !isAdmin) return;
     setLoading(true); setNotice("");
     try {
-      const {data,error}=await (supabase as any).from("purchase_orders")
-        .select("id,item_name,game_nick,buyer_email,claim_code,payment_status,fulfillment_status,created_at,delivered_at")
-        .order("created_at",{ascending:false});
-      if(error)throw error;
-      setOrders(data ?? []);
+      const [orderResult, profileResult] = await Promise.all([
+        (supabase as any).from("purchase_orders")
+          .select("id,user_id,item_name,game_nick,buyer_email,claim_code,payment_status,fulfillment_status,created_at,delivered_at")
+          .order("created_at",{ascending:false}),
+        (supabase as any).from("player_profiles").select("user_id,game_nick"),
+      ]);
+      if(orderResult.error)throw orderResult.error;
+      if(profileResult.error)throw profileResult.error;
+      const currentNicks = new Map<string,string>((profileResult.data ?? []).map((profile:any)=>[profile.user_id,profile.game_nick]));
+      setOrders((orderResult.data ?? []).map((order:Order)=>({...order,game_nick:currentNicks.get(order.user_id)||order.game_nick})));
     } catch {
       setNotice("A lista só aparece depois que as tabelas e políticas seguras de pedidos forem criadas no Supabase pela Lovable.");
     } finally { setLoading(false); }
