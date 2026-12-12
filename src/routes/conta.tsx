@@ -33,13 +33,13 @@ function AccountPage() {
       supabase.auth.getSession().then(({ data }) => {
         if (alive) {
           setSession(data.session);
-          setNick(String(data.session?.user.user_metadata?.game_nick ?? ""));
+          setNick(String(data.session?.user.user_metadata?.["game_nick"] ?? ""));
         }
       }).catch(() => alive && setMessage("Não foi possível conectar ao serviço de conta."));
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
         if (!alive) return;
         setSession(next);
-        setNick(String(next?.user.user_metadata?.game_nick ?? ""));
+        setNick(String(next?.user.user_metadata?.["game_nick"] ?? ""));
       });
       return () => { alive = false; subscription.unsubscribe(); };
     } catch {
@@ -110,7 +110,7 @@ function AccountPage() {
   }
 
   async function logout() { await supabase.auth.signOut(); setMessage("Você saiu da conta."); }
-  const isAdmin = session?.user.app_metadata?.role === "admin";
+  const isAdmin = session?.user.app_metadata?.["role"] === "admin";
 
   return <main className="iz-account">
     <style>{styles}</style>

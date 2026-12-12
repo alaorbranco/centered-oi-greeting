@@ -38,7 +38,7 @@ function AdminPage() {
     } catch { setNotice("Conecte o Supabase Auth no projeto Lovable.");setAuthReady(true);return ()=>{alive=false;}; }
   }, []);
 
-  const isAdmin = session?.user.app_metadata?.role === "admin";
+  const isAdmin = session?.user.app_metadata?.["role"] === "admin";
   const loadOrders = useCallback(async () => {
     if (!session || !isAdmin) return;
     setLoading(true); setNotice("");
