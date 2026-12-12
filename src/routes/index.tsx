@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "InfectadoZ | Mercado do sobrevivente" },
-      { name: "description", content: "Vantagens VIP, bases e veículos para o servidor InfectadoZ DayZ." },
+      { title: "InfectadoZ | Apoie o STADALONE" },
+      { name: "description", content: "Apoie o servidor STADALONE. Experiência DayZ vanilla e equilíbrio em primeiro lugar." },
     ],
   }),
   component: Index,
